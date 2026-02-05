@@ -11,17 +11,20 @@ Extensão poderosa para **VS Code** que fornece análises inteligentes de consul
 ## Características Principais
 
 ### Análise Inteligente
+
 - **Boas Práticas**: Verifica conformidade com padrões SQL
 - **Otimização de Índices**: Identifica oportunidades para melhorar performance
 - **Simulação de Carga**: Estima comportamento sob alta concorrência
 
 ### Interface Intuitiva
+
 - Editor SQL integrado com syntax highlighting
 - Dashboard visual com métricas de performance
 - Sugestões detalhadas de refatoração
 - Visualização de comparação antes/depois
 
 ### Powered by Google Gemini
+
 - Análises contextuais e precisas
 - Sugestões baseadas em padrões do setor
 - Respostas em Português do Brasil
@@ -45,12 +48,14 @@ Extensão poderosa para **VS Code** que fornece análises inteligentes de consul
 ## Instalação Rápida
 
 ### Método 1: VS Code Marketplace (Recomendado)
+
 1. Abra **VS Code**
 2. Vá para **Extensions** (`Ctrl+Shift+X`)
 3. Pesquise por `SQL Insight Pro`
 4. Clique em **Install**
 
 ### Método 2: Instalar .VSIX Manual
+
 ```bash
 code --install-extension sql-insight-pro-1.0.0.vsix
 ```
@@ -69,11 +74,13 @@ code --install-extension sql-insight-pro-1.0.0.vsix
 ### Configurar no VS Code
 
 **Método 1: Via Interface (Recomendado)**
+
 ```
 Ctrl+Shift+P → "SQL Insight Pro: Configurar API Key do Gemini"
 ```
 
 **Método 2: Settings JSON**
+
 ```json
 {
   "sqlInsightPro.apiKey": "AIzaSy..."
@@ -81,6 +88,7 @@ Ctrl+Shift+P → "SQL Insight Pro: Configurar API Key do Gemini"
 ```
 
 **Método 3: Variável de Ambiente**
+
 ```bash
 export GEMINI_API_KEY="sua-chave-aqui"
 code .
@@ -166,10 +174,10 @@ sql-insight-pro/
 
 ---
 
-
 ## Exemplo de Análise
 
 ### Input
+
 ```sql
 SELECT u.id, u.name, COUNT(*) as order_count
 FROM users u
@@ -184,10 +192,12 @@ ORDER BY order_count DESC
 **Score**: 75/100
 
 **Problemas Identificados**:
+
 - `LEFT JOIN` desnecessário (poderia ser `INNER JOIN`)
 - Falta índice em `orders.user_id`
 
 **Melhorias Sugeridas**:
+
 ```sql
 -- Versão otimizada
 CREATE INDEX idx_orders_user_id ON orders(user_id);
@@ -235,11 +245,13 @@ ORDER BY order_count DESC;
 ## Solução de Problemas
 
 ### "API Key não configurada"
+
 ```
 Solução: Execute "SQL Insight Pro: Configurar API Key do Gemini"
 ```
 
 ### "Erro ao conectar com Gemini"
+
 ```
 Verifique:
 1. Chave API válida em https://makersuite.google.com
@@ -248,6 +260,7 @@ Verifique:
 ```
 
 ### "Extensão não aparece"
+
 ```bash
 # Limpar cache VS Code
 rm -rf ~/.vscode/
@@ -255,9 +268,6 @@ rm -rf ~/.vscode/
 # Reinstalar extensão
 code --install-extension sql-insight-pro-1.0.0.vsix
 ```
-
-
-
 
 ## Licença
 
@@ -272,6 +282,5 @@ Permission is hereby granted, free of charge, to any person obtaining a copy...
 ```
 
 ---
-
 
 **Luiz Eduardo**

@@ -1,36 +1,38 @@
 import * as vscode from 'vscode';
-import { ExtensionManager } from './extension-manager';
+import { ExtensionManager } from './extension-manager.js';
 
 let extensionManager: ExtensionManager;
 
 export async function activate(context: vscode.ExtensionContext) {
-  console.log('SQL Insight Pro está ativo!');
+  try {
+    console.log('SQL Insight Pro está ativo!');
+    vscode.window.showInformationMessage('SQL Insight Pro ativando...');
 
-  extensionManager = new ExtensionManager(context);
-  await extensionManager.initialize();
+    extensionManager = new ExtensionManager(context);
+    await extensionManager.initialize();
+    vscode.window.showInformationMessage('SQL Insight Pro ativado');
+  }
+  catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('Erro ao ativar SQL Insight Pro:', err);
+    vscode.window.showErrorMessage('Falha ao ativar SQL Insight Pro: ' + message);
+    return;
+  }
 
-  const openAnalyzerCommand = vscode.commands.registerCommand(
-    'sql-insight-pro.openAnalyzer',
-    () => {
-      extensionManager.openWebview();
-    }
-  );
+  const setKeyAndOpen = vscode.commands.registerCommand('sql-insight-pro.setKeyAndOpen', async () => {
+    await extensionManager.configureApiKey();
+    extensionManager.openWebview();
+  });
 
-  const setApiKeyCommand = vscode.commands.registerCommand(
-    'sql-insight-pro.setApiKey',
-    () => {
-      extensionManager.configureApiKey();
-    }
-  );
+  const openPanel = vscode.commands.registerCommand('sql-insight-pro.openPanel', () => {
+    extensionManager.openWebview();
+  });
 
-  const analyzeSqlCommand = vscode.commands.registerCommand(
-    'sql-insight-pro.analyzeSql',
-    () => {
-      extensionManager.analyzeSelectedSql();
-    }
-  );
+  const analyzeSelected = vscode.commands.registerCommand('sql-insight-pro.analyzeSelectedSql', () => {
+    extensionManager.analyzeSelectedSql();
+  });
 
-  context.subscriptions.push(openAnalyzerCommand, setApiKeyCommand, analyzeSqlCommand);
+  context.subscriptions.push(setKeyAndOpen, openPanel, analyzeSelected);
 }
 
 export function deactivate() {

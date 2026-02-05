@@ -4,33 +4,33 @@
   "description": "Análise avançada de SQL com IA - Otimize suas queries com insights baseados em Gemini",
   "version": "1.0.0",
   "publisher": "sql-insight",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Luiz-eduardp/sql-insight-pro"
+  },
   "type": "module",
   "engines": {
-    "vscode": "^1.70.0"
+    "vscode": "^1.75.0"
   },
   "categories": [
-    "Database",
     "Data Science",
+    "Machine Learning",
+    "Programming Languages",
     "Other"
-  ],
-  "activationEvents": [
-    "onCommand:sql-insight-pro.openAnalyzer",
-    "onLanguage:sql",
-    "onLanguage:plaintext"
   ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "sql-insight-pro.openAnalyzer",
-        "title": "SQL Insight Pro: Abrir Analisador"
+        "command": "sql-insight-pro.setKeyAndOpen",
+        "title": "SQL Insight Pro: Configurar API Key e Abrir Painel"
       },
       {
-        "command": "sql-insight-pro.setApiKey",
-        "title": "SQL Insight Pro: Configurar API Key do Gemini"
+        "command": "sql-insight-pro.openPanel",
+        "title": "SQL Insight Pro: Abrir Painel"
       },
       {
-        "command": "sql-insight-pro.analyzeSql",
+        "command": "sql-insight-pro.analyzeSelectedSql",
         "title": "SQL Insight Pro: Analisar SQL Selecionado"
       }
     ],
@@ -38,7 +38,8 @@
       "explorer": [
         {
           "id": "sqlInsightProExplorer",
-          "name": "SQL Insight Pro"
+          "name": "SQL Insight Pro",
+          "icon": "images/icon.png"
         }
       ]
     },

@@ -4,7 +4,7 @@ import { SqlAnalysisResult, AnalysisMode } from "../types";
 
 export const analyzeSql = async (sql: string, mode: AnalysisMode, customApiKey?: string): Promise<SqlAnalysisResult> => {
   const apiKey = customApiKey || process.env.API_KEY;
-
+  
   if (!apiKey) {
     throw new Error("API Key não configurada.");
   }
@@ -12,7 +12,7 @@ export const analyzeSql = async (sql: string, mode: AnalysisMode, customApiKey?:
   const ai = new GoogleGenAI({ apiKey: apiKey });
 
   let systemPrompt = "";
-
+  
   switch (mode) {
     case 'best_practices':
       systemPrompt = `Analise o SQL em busca de boas práticas, legibilidade, complexidade (joins/subqueries) e anti-padrões. 
@@ -29,7 +29,7 @@ export const analyzeSql = async (sql: string, mode: AnalysisMode, customApiKey?:
   }
 
   const response = await ai.models.generateContent({
-    model: 'gemini-flash-latest',
+    model: 'gemini-3-pro-preview',
     contents: `${systemPrompt}
     
     SQL Input:

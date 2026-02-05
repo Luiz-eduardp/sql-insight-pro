@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
+import * as fs from 'fs';
 
 export class ExtensionManager {
   private webviewPanel: vscode.WebviewPanel | undefined;
@@ -49,6 +50,23 @@ export class ExtensionManager {
     if (this.webviewPanel) {
       this.webviewPanel.reveal(vscode.ViewColumn.Beside);
       return;
+    }
+
+    const distEntry = path.join(this.context.extensionPath, 'dist', 'index.js');
+    const hasWebviewBuild = fs.existsSync(distEntry);
+    if (!hasWebviewBuild) {
+      const choice = vscode.window.showInformationMessage(
+        'Webview não encontrado — rode `npm run build:webview` no projeto para gerar os arquivos estáticos.',
+        'Construir agora',
+        'Ignorar'
+      );
+      choice.then((sel) => {
+        if (sel === 'Construir agora') {
+          const term = vscode.window.createTerminal({ name: 'SQL Insight Pro: build webview' });
+          term.show();
+          term.sendText('npm run build:webview');
+        }
+      });
     }
 
     this.webviewPanel = vscode.window.createWebviewPanel(
@@ -109,6 +127,31 @@ export class ExtensionManager {
   }
 
   private getWebviewContent(): string {
+    const distDir = path.join(this.context.extensionPath, 'dist');
+    const indexHtmlPath = path.join(distDir, 'index.html');
+
+    if (fs.existsSync(indexHtmlPath) && this.webviewPanel) {
+      let html = fs.readFileSync(indexHtmlPath, { encoding: 'utf8' });
+      const webview = this.webviewPanel.webview;
+
+      html = html.replace(/src="\/assets\/([^"]+)"/g, (_m, p1) => {
+        const assetPath = webview.asWebviewUri(vscode.Uri.file(path.join(distDir, 'assets', p1)));
+        return `src="${assetPath}"`;
+      });
+      html = html.replace(/href="\/index.css"/g, () => {
+        const cssPath = webview.asWebviewUri(vscode.Uri.file(path.join(distDir, 'index.css')));
+        return `href="${cssPath}"`;
+      });
+
+      if (!html.includes('acquireVsCodeApi')) {
+        html = html.replace('</body>', `
+        <script>const vscode = acquireVsCodeApi(); window.vsCodeApi = vscode;</script>
+      </body>`);
+      }
+
+      return html;
+    }
+
     const scriptUri = this.webviewPanel?.webview.asWebviewUri(
       vscode.Uri.file(path.join(this.context.extensionPath, 'dist', 'index.js'))
     );

@@ -1,42 +1,7 @@
-"use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function (o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function () { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function (o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function (o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function (o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function (o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.ExtensionManager = void 0;
-const vscode = __importStar(require("vscode"));
-const path = __importStar(require("path"));
-class ExtensionManager {
+import * as vscode from 'vscode';
+import * as path from 'path';
+import * as fs from 'fs';
+export class ExtensionManager {
     constructor(context) {
         this.context = context;
     }
@@ -71,6 +36,18 @@ class ExtensionManager {
         if (this.webviewPanel) {
             this.webviewPanel.reveal(vscode.ViewColumn.Beside);
             return;
+        }
+        const distEntry = path.join(this.context.extensionPath, 'dist', 'index.js');
+        const hasWebviewBuild = fs.existsSync(distEntry);
+        if (!hasWebviewBuild) {
+            const choice = vscode.window.showInformationMessage('Webview não encontrado — rode `npm run build:webview` no projeto para gerar os arquivos estáticos.', 'Construir agora', 'Ignorar');
+            choice.then((sel) => {
+                if (sel === 'Construir agora') {
+                    const term = vscode.window.createTerminal({ name: 'SQL Insight Pro: build webview' });
+                    term.show();
+                    term.sendText('npm run build:webview');
+                }
+            });
         }
         this.webviewPanel = vscode.window.createWebviewPanel('sqlInsightPro', 'SQL Insight Pro', vscode.ViewColumn.Beside, {
             enableScripts: true,
@@ -117,6 +94,26 @@ class ExtensionManager {
         }
     }
     getWebviewContent() {
+        const distDir = path.join(this.context.extensionPath, 'dist');
+        const indexHtmlPath = path.join(distDir, 'index.html');
+        if (fs.existsSync(indexHtmlPath) && this.webviewPanel) {
+            let html = fs.readFileSync(indexHtmlPath, { encoding: 'utf8' });
+            const webview = this.webviewPanel.webview;
+            html = html.replace(/src="\/assets\/([^"]+)"/g, (_m, p1) => {
+                const assetPath = webview.asWebviewUri(vscode.Uri.file(path.join(distDir, 'assets', p1)));
+                return `src="${assetPath}"`;
+            });
+            html = html.replace(/href="\/index.css"/g, () => {
+                const cssPath = webview.asWebviewUri(vscode.Uri.file(path.join(distDir, 'index.css')));
+                return `href="${cssPath}"`;
+            });
+            if (!html.includes('acquireVsCodeApi')) {
+                html = html.replace('</body>', `
+        <script>const vscode = acquireVsCodeApi(); window.vsCodeApi = vscode;</script>
+      </body>`);
+            }
+            return html;
+        }
         const scriptUri = this.webviewPanel?.webview.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'dist', 'index.js')));
         const styleUri = this.webviewPanel?.webview.asWebviewUri(vscode.Uri.file(path.join(this.context.extensionPath, 'dist', 'style.css')));
         return `<!DOCTYPE html>
@@ -141,4 +138,4 @@ class ExtensionManager {
         this.webviewPanel?.dispose();
     }
 }
-exports.ExtensionManager = ExtensionManager;
+//# sourceMappingURL=extension-manager.js.map
