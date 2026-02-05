@@ -1,0 +1,5 @@
+{
+  "name": "SQL Insight Pro",
+  "description": "Uma ferramenta avançada de análise SQL que fornece métricas simuladas, pontuações de boas práticas e sugestões de refatoração usando a API Gemini.",
+  "requestFramePermissions": []
+}

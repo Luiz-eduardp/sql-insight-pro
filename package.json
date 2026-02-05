@@ -1,0 +1,97 @@
+{
+  "name": "sql-insight-pro",
+  "displayName": "SQL Insight Pro",
+  "description": "Análise avançada de SQL com IA - Otimize suas queries com insights baseados em Gemini",
+  "version": "1.0.0",
+  "publisher": "sql-insight",
+  "type": "module",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Database",
+    "Data Science",
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:sql-insight-pro.openAnalyzer",
+    "onLanguage:sql",
+    "onLanguage:plaintext"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "sql-insight-pro.openAnalyzer",
+        "title": "SQL Insight Pro: Abrir Analisador"
+      },
+      {
+        "command": "sql-insight-pro.setApiKey",
+        "title": "SQL Insight Pro: Configurar API Key do Gemini"
+      },
+      {
+        "command": "sql-insight-pro.analyzeSql",
+        "title": "SQL Insight Pro: Analisar SQL Selecionado"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "sqlInsightProExplorer",
+          "name": "SQL Insight Pro"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "SQL Insight Pro",
+      "properties": {
+        "sqlInsightPro.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Chave de API do Google Gemini",
+          "scope": "machine"
+        },
+        "sqlInsightPro.analyzeOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Analisar SQL automaticamente ao salvar"
+        },
+        "sqlInsightPro.defaultAnalysisMode": {
+          "type": "string",
+          "enum": [
+            "best_practices",
+            "index_optimization",
+            "workload_simulation"
+          ],
+          "default": "best_practices",
+          "description": "Modo de análise padrão"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "dev": "vite --host",
+    "build:webview": "vite build",
+    "build:extension": "tsc -p ./tsconfig.extension.json",
+    "build": "npm run build:extension && npm run build:webview",
+    "package": "vsce package",
+    "preview": "vite preview",
+    "compile": "tsc -p ./tsconfig.extension.json --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^1.40.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "recharts": "^3.7.0",
+    "vscode-webview": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/vscode": "^1.70.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "@vscode/vsce": "latest",
+    "surge": "^0.24.6",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}

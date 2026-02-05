@@ -1,0 +1,14 @@
+{
+  "version": "0.4.0",
+  "windows": {
+    "runtimeUrl": "https://aka.ms/vscode-download"
+  },
+  "linux": {
+    "runtimeUrl": "https://aka.ms/vscode-download"
+  },
+  "osx": {
+    "runtimeUrl": "https://aka.ms/vscode-download"
+  },
+  "extensionDevelopmentPath": "${workspaceFolder}",
+  "extensionTestsPath": "${workspaceFolder}/dist/test"
+}
